@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪞 Light Lab · Shape Challenge</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(145deg, #0b1a2e 0%, #1a2f3f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* ===== COVER PAGE ===== */
+        .cover-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #0d1f2b 0%, #060e15 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .cover-overlay.hidden {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .cover-panel {
+            background: linear-gradient(145deg, #1a3343, #0d1f2b);
+            border-radius: 60px;
+            padding: 50px 60px 45px 60px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #4a7a94;
+            box-shadow: 0 0 80px rgba(0, 180, 255, 0.08), inset 0 0 60px rgba(0, 180, 255, 0.03);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .cover-panel .logo {
+            font-size: 72px;
+            display: block;
+            margin-bottom: 4px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .cover-panel h1 {
+            color: #ffd966;
+            font-size: 34px;
+            font-weight: 800;
+            margin: 6px 0 4px 0;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.15);
+            letter-spacing: 1px;
+        }
+
+        .cover-panel .subtitle {
+            color: #8bbcd9;
+            font-size: 16px;
+            margin-bottom: 24px;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        .cover-panel .subtitle span {
+            color: #ffd966;
+            font-weight: 600;
+        }
+
+        .cover-panel .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .cover-panel .input-group label {
+            color: #b3d9f0;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .cover-panel .input-group input {
+            background: #0b1a26;
+            border: 2px solid #2d5570;
+            border-radius: 30px;
+            padding: 14px 22px;
+            font-size: 18px;
+            color: #fff;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .cover-panel .input-group input:focus {
+            border-color: #ffd966;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.08);
+        }
+
+        .cover-panel .input-group input::placeholder {
+            color: #4a7a8a;
+            font-size: 16px;
+        }
+
+        .cover-panel .btn-start {
+            background: linear-gradient(135deg, #ffd966, #f5b342);
+            border: none;
+            border-radius: 40px;
+            padding: 16px 50px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a2f3f;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b87a2a, 0 8px 30px rgba(255, 215, 0, 0.15);
+            transition: 0.08s linear;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .cover-panel .btn-start:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #b87a2a;
+        }
+
+        .cover-panel .btn-start:hover {
+            background: linear-gradient(135deg, #ffe07a, #f8c04a);
+        }
+
+        .cover-panel .btn-start:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cover-panel .credit {
+            color: #4a7a8a;
+            font-size: 12px;
+            margin-top: 16px;
+            letter-spacing: 1px;
+        }
+
+        .cover-panel .credit span {
+            color: #6a9aaa;
+        }
+
+        /* ===== GAME CONTAINER (hidden initially) ===== */
+        .game-container {
+            background: #1e3a4d;
+            border-radius: 40px;
+            padding: 25px 30px 30px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+            border: 1px solid #4a7a94;
+            max-width: 1500px;
+            width: 100%;
+            display: none;
+            gap: 25px;
+            position: relative;
+        }
+
+        .game-container.show {
+            display: flex;
+        }
+
+        /* ===== INSTRUCTIONS PANEL ===== */
+        .instructions-panel {
+            background: #0d1f2b;
+            border-radius: 28px;
+            padding: 24px 20px;
+            width: 240px;
+            min-width: 200px;
+            border: 1px solid #2d5a75;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .instructions-panel::-webkit-scrollbar { width: 4px; }
+        .instructions-panel::-webkit-scrollbar-track { background: #0d1f2b; border-radius: 10px; }
+        .instructions-panel::-webkit-scrollbar-thumb { background: #3d6a82; border-radius: 10px; }
+
+        .instructions-panel .welcome {
+            color: #ffd966;
+            font-size: 15px;
+            text-align: center;
+            border-bottom: 1px solid #2d5570;
+            padding-bottom: 10px;
+        }
+
+        .instructions-panel .welcome span {
+            color: #b3d9f0;
+        }
+
+        .instructions-panel h2 {
+            color: #ffd966;
+            font-size: 18px;
+            margin: 0 0 4px 0;
+            text-align: center;
+            border-bottom: 1px solid #2d5570;
+            padding-bottom: 10px;
+        }
+
+        .instructions-panel .step {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            color: #b3d9f0;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(45, 85, 112, 0.3);
+        }
+
+        .instructions-panel .step:last-child { border-bottom: none; }
+        .instructions-panel .step .num {
+            background: #2d5570;
+            color: #ffd966;
+            font-weight: 700;
+            font-size: 12px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .instructions-panel .step .text { color: #c0dce8; }
+        .instructions-panel .step .text strong { color: #ffd966; }
+
+        .instructions-panel .keyboard-shortcuts {
+            background: #0b1a26;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 4px;
+            border: 1px solid #2d5570;
+        }
+
+        .instructions-panel .keyboard-shortcuts .title {
+            color: #8bbcd9;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .instructions-panel .keyboard-shortcuts .row {
+            display: flex;
+            justify-content: space-between;
+            color: #b3d9f0;
+            font-size: 12px;
+            padding: 2px 0;
+        }
+
+        .instructions-panel .keyboard-shortcuts kbd {
+            background: #1a3343;
+            padding: 1px 8px;
+            border-radius: 4px;
+            border: 1px solid #2d5570;
+            font-size: 11px;
+            color: #ffd966;
+        }
+
+        .instructions-panel .levels-info {
+            background: #0b1a26;
+            border-radius: 12px;
+            padding: 10px 14px;
+            border: 1px solid #2d5570;
+            font-size: 12px;
+            color: #8bbcd9;
+            line-height: 1.6;
+        }
+
+        .instructions-panel .levels-info span { color: #ffd966; font-weight: 600; }
+
+        .instructions-panel .legend {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            font-size: 11px;
+            color: #7faec9;
+            padding: 4px 0;
+        }
+
+        .instructions-panel .legend .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .instructions-panel .legend .dot.green { background: #44ff88; }
+        .instructions-panel .legend .dot.red { background: #ff4444; }
+
+        .main-area {
+            display: flex;
+            gap: 25px;
+            flex: 1;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #0d1f2b;
+            border-radius: 28px;
+            padding: 12px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7);
+            border: 2px solid #3d6a82;
+            flex: 1;
+            min-width: 500px;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 800 / 620;
+            border-radius: 20px;
+            background: #162c3a;
+            cursor: crosshair;
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.08);
+        }
+
+        .side-panel {
+            background: #1a3343;
+            border-radius: 28px;
+            padding: 20px 20px 24px 20px;
+            width: 280px;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border: 1px solid #3d6a82;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .side-panel::-webkit-scrollbar { width: 4px; }
+        .side-panel::-webkit-scrollbar-track { background: #0d1f2b; border-radius: 10px; }
+        .side-panel::-webkit-scrollbar-thumb { background: #3d6a82; border-radius: 10px; }
+
+        .target-section {
+            background: #0d1f2b;
+            border-radius: 18px;
+            padding: 14px 16px;
+            text-align: center;
+            border: 1px solid #2d5a75;
+            flex-shrink: 0;
+        }
+
+        .target-label { color: #8bbcd9; font-size: 13px; font-weight: 500; }
+        .target-shape { font-size: 44px; margin: 4px 0 2px; color: #ffd966; text-shadow: 0 0 20px rgba(255, 215, 0, 0.25); }
+        .target-angle-info { color: #aacce6; font-size: 13px; background: #0b1a26; padding: 4px 14px; border-radius: 30px; display: inline-block; margin-top: 4px; border: 1px solid #2d5570; }
+        .level-badge { background: #ffd966; color: #1a2f3f; font-weight: 800; padding: 2px 14px; border-radius: 30px; font-size: 14px; display: inline-block; }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .toolbar .btn {
+            flex: 1;
+            min-width: 45px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.08s linear;
+            color: white;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .toolbar .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
+        .btn-light { background: linear-gradient(135deg, #f5b342, #e8912a); }
+        .btn-mirror { background: linear-gradient(135deg, #3a8ab5, #1f5f7a); }
+        .btn-check { background: linear-gradient(135deg, #2f8a5a, #1d6a42); }
+        .btn-clear { background: linear-gradient(135deg, #8a3a3a, #6a2a2a); }
+        .btn-next { background: linear-gradient(135deg, #6a4a8a, #4a2a6a); }
+        .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .mirror-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            overflow-y: auto;
+            min-height: 80px;
+            max-height: 280px;
+            padding-right: 4px;
+        }
+
+        .mirror-item {
+            background: #0d1f2b;
+            border-radius: 14px;
+            padding: 10px 14px 12px 14px;
+            border: 2px solid #2d5570;
+            transition: 0.15s;
+            flex-shrink: 0;
+        }
+
+        .mirror-item.selected { border-color: #ffd966; box-shadow: 0 0 20px rgba(255, 215, 0, 0.15); }
+        .mirror-item .mirror-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .mirror-item .mirror-label { color: #b3d9f0; font-size: 13px; font-weight: 600; }
+        .mirror-item .mirror-label span { color: #ffd966; font-weight: 700; }
+        .mirror-item .mirror-delete { background: none; border: none; color: #8a5a5a; font-size: 16px; cursor: pointer; }
+        .mirror-item .slider-row { display: flex; align-items: center; gap: 10px; }
+        .mirror-item .slider-row input[type="range"] {
+            flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 10px;
+            background: linear-gradient(90deg, #1a4a5a, #ffd966); outline: none; cursor: pointer;
+        }
+        .mirror-item .angle-display { color: #ffd966; font-size: 15px; font-weight: 700; min-width: 48px; text-align: center; }
+        .mirror-item .pos-display { color: #7faec9; font-size: 11px; opacity: 0.4; text-align: right; }
+        .mirror-item .keyboard-hint { color: #6a9aaa; font-size: 10px; text-align: right; opacity: 0.5; margin-top: 2px; }
+        .empty-hint { color: #4a7a8a; text-align: center; font-size: 14px; padding: 20px 0; font-style: italic; }
+
+        .message-box {
+            background: #0b1a26; border-radius: 14px; padding: 10px 14px; min-height: 44px;
+            border-left: 5px solid #3a8ab5; color: #d4ecfa; font-size: 14px; line-height: 1.4;
+            display: flex; align-items: center; border: 1px solid #2d5570; border-left-width: 5px; flex-shrink: 0;
+        }
+        .message-box.win { border-left-color: #ffd966; background: #1a332a; color: #ffe69e; }
+
+        .status-bar { display: flex; justify-content: space-between; align-items: center; color: #7faec9; font-size: 13px; padding: 4px 0; flex-wrap: wrap; gap: 4px; }
+
+        .closure-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #0b1a26;
+            border: 1px solid #2d5570;
+        }
+        .closure-indicator .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .closure-indicator .dot.open { background: #ff4444; }
+        .closure-indicator .dot.closed { background: #44ff88; }
+        .closure-indicator .text-closed { color: #44ff88; }
+        .closure-indicator .text-open { color: #ff4444; }
+
+        .congrats-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .congrats-overlay.show { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .congrats-panel {
+            background: linear-gradient(145deg, #1a3343, #0d1f2b);
+            border-radius: 50px;
+            padding: 50px 60px 40px 60px;
+            max-width: 580px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #ffd966;
+            box-shadow: 0 0 80px rgba(255, 215, 0, 0.15), inset 0 0 60px rgba(255, 215, 0, 0.05);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .congrats-panel .trophy { font-size: 80px; animation: sparkle 2s ease-in-out infinite; display: block; margin-bottom: 6px; }
+        .congrats-panel .stars { font-size: 32px; letter-spacing: 8px; animation: float 3s ease-in-out infinite; display: block; margin-bottom: 4px; }
+        .congrats-panel h1 { color: #ffd966; font-size: 36px; margin: 8px 0 6px 0; text-shadow: 0 0 40px rgba(255, 215, 0, 0.2); }
+        .congrats-panel .subtitle { color: #b3d9f0; font-size: 18px; margin: 6px 0 12px 0; line-height: 1.5; }
+        .congrats-panel .subtitle strong { color: #ffd966; }
+
+        .congrats-panel .level-summary {
+            background: #0b1a26;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin: 12px 0 20px 0;
+            border: 1px solid #2d5570;
+            text-align: left;
+        }
+
+        .congrats-panel .level-summary .row {
+            display: flex;
+            justify-content: space-between;
+            color: #c0dce8;
+            font-size: 14px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(45, 85, 112, 0.2);
+        }
+
+        .congrats-panel .level-summary .row:last-child { border-bottom: none; }
+        .congrats-panel .level-summary .row .check { color: #44ff88; }
+
+        .congrats-panel .btn-restart {
+            background: linear-gradient(135deg, #ffd966, #f5b342);
+            border: none;
+            border-radius: 40px;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2f3f;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b87a2a, 0 8px 30px rgba(255, 215, 0, 0.2);
+            transition: 0.08s linear;
+            margin-top: 4px;
+        }
+
+        .congrats-panel .btn-restart:active { transform: translateY(6px); box-shadow: 0 2px 0 #b87a2a; }
+        .congrats-panel .btn-restart:hover { background: linear-gradient(135deg, #ffe07a, #f8c04a); }
+        .congrats-panel .confetti-icon { font-size: 24px; letter-spacing: 6px; display: block; margin-top: 6px; }
+
+        .cover-panel .error-msg {
+            color: #ff6a6a;
+            font-size: 13px;
+            min-height: 20px;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 1200px) {
+            .game-container { flex-direction: column; }
+            .instructions-panel {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-height: none;
+                padding: 16px 20px;
+            }
+            .instructions-panel h2 { width: 100%; font-size: 16px; }
+            .instructions-panel .step { font-size: 12px; padding: 4px 0; }
+            .instructions-panel .keyboard-shortcuts { flex: 1; min-width: 150px; }
+            .instructions-panel .levels-info { flex: 1; min-width: 150px; }
+            .instructions-panel .legend { width: 100%; }
+            .cover-panel { padding: 35px 30px 30px 30px; }
+            .cover-panel h1 { font-size: 28px; }
+            .cover-panel .logo { font-size: 56px; }
+        }
+
+        @media (max-width: 900px) {
+            .side-panel { width: 100%; max-height: none; }
+            .canvas-wrapper { min-width: auto; width: 100%; }
+            .mirror-list { max-height: 150px; }
+            .congrats-panel { padding: 30px 24px 30px 24px; }
+            .congrats-panel h1 { font-size: 28px; }
+            .congrats-panel .trophy { font-size: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== COVER PAGE ===== -->
+<div class="cover-overlay" id="coverOverlay">
+    <div class="cover-panel">
+        <span class="logo">🔦</span>
+        <h1>Light Lab</h1>
+        <p class="subtitle">✨ <span>Shape</span> Challenge ✨</p>
+
+        <div class="input-group">
+            <label for="playerName">👤 Enter your name</label>
+            <input type="text" id="playerName" placeholder="Type your name here..." maxlength="20" autofocus>
+            <div class="error-msg" id="nameError"></div>
+        </div>
+
+        <button class="btn-start" id="startBtn">🚀 Start Game</button>
+        <p class="credit">🎵 <span>bgm.mp3</span> · <span>win.mp3</span> · <span>click.mp3</span> · <span>congrats.mp3</span></p>
+    </div>
+</div>
+
+<!-- ===== GAME CONTAINER ===== -->
+<div class="game-container" id="gameContainer">
+
+    <!-- INSTRUCTIONS PANEL -->
+    <div class="instructions-panel">
+        <div class="welcome">👋 Welcome, <span id="playerNameDisplay">Player</span>!</div>
+        <h2>📖 How to Play</h2>
+        <div class="step"><span class="num">1</span><span class="text">Click <strong>💡 Light</strong> or tap the canvas to place a <strong>light source</strong>.</span></div>
+        <div class="step"><span class="num">2</span><span class="text">Click <strong>🪞 Mirror</strong> or tap the canvas to place <strong>mirrors</strong>.</span></div>
+        <div class="step"><span class="num">3</span><span class="text">Use the <strong>sliders</strong> or press <strong>← →</strong> keys to rotate each mirror.</span></div>
+        <div class="step"><span class="num">4</span><span class="text">Arrange mirrors to <strong>match</strong> the target shape (dashed outline).</span></div>
+        <div class="step"><span class="num">5</span><span class="text">Click <strong>✅ Check</strong> when done. The shape must be <strong>fully closed</strong>!</span></div>
+
+        <div class="keyboard-shortcuts">
+            <div class="title">⌨️ Keyboard Shortcuts</div>
+            <div class="row"><span>Select a mirror</span> <span>Click on it</span></div>
+            <div class="row"><span>Rotate mirror</span> <span><kbd>←</kbd> <kbd>→</kbd></span></div>
+            <div class="row"><span>Delete mirror</span> <span><kbd>Delete</kbd></span></div>
+            <div class="row"><span>Add light</span> <span><kbd>L</kbd></span></div>
+            <div class="row"><span>Add mirror</span> <span><kbd>M</kbd></span></div>
+        </div>
+
+        <div class="levels-info">
+            <strong>🎯 Levels (5 total):</strong><br>
+            <span>1.</span> Triangle (3 mirrors)<br>
+            <span>2.</span> Quadrilateral (4 mirrors)<br>
+            <span>3.</span> Pentagon (5 mirrors)<br>
+            <span>4.</span> Star (10 mirrors)<br>
+            <span>5.</span> Free Shape (6 mirrors)
+        </div>
+
+        <div class="legend">
+            <span><span class="dot green"></span> Closed</span>
+            <span><span class="dot red"></span> Open</span>
+            <span>🟡 Light Source</span>
+        </div>
+    </div>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="800" height="620"></canvas>
+        </div>
+
+        <div class="side-panel">
+            <div class="target-section">
+                <div class="target-label">🎯 Target Shape</div>
+                <div class="target-shape" id="targetShapeDisplay">△</div>
+                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                    <span class="target-angle-info" id="angleInfo">🔺 Closed Shape</span>
+                </div>
+                <div style="margin-top:4px; color:#7faec9; font-size:13px;">
+                    Level <span id="levelDisplay" class="level-badge">1</span>
+                    <span style="margin-left:12px; color:#6a9aaa;" id="levelProgress">1 / 5</span>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn btn-light" id="addLightBtn">💡 Light</button>
+                <button class="btn btn-mirror" id="addMirrorBtn">🪞 Mirror</button>
+                <button class="btn btn-check" id="checkBtn">✅ Check</button>
+                <button class="btn btn-clear" id="clearBtn">🗑️ Clear</button>
+                <button class="btn btn-next" id="nextLevelBtn" disabled>⏩ Next</button>
+            </div>
+
+            <div class="status-bar">
+                <span>🪞 Mirrors: <span id="mirrorCountLabel">0</span></span>
+                <span class="closure-indicator" id="closureIndicator">
+                    <span class="dot open" id="closureDot"></span>
+                    <span id="closureText">Open</span>
+                </span>
+                <span id="levelStatus">🔒 Incomplete</span>
+            </div>
+
+            <div class="mirror-list" id="mirrorList">
+                <div class="empty-hint">Click "Mirror" to add</div>
+            </div>
+
+            <div class="message-box" id="messageBox">
+                💡 Click canvas to place light & mirrors
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CONGRATS OVERLAY ===== -->
+<div class="congrats-overlay" id="congratsOverlay">
+    <div class="congrats-panel">
+        <span class="stars">✨🌟✨</span>
+        <span class="trophy">🏆</span>
+        <h1>🎉 Congratulations! 🎉</h1>
+        <p class="subtitle">You successfully completed <strong>all 5 levels</strong>!<br>You are a <strong>Light Lab Master</strong>! 🌟</p>
+        <div class="level-summary">
+            <div class="row"><span>✅ Level 1 · Triangle</span> <span class="check">✔️</span></div>
+            <div class="row"><span>✅ Level 2 · Quadrilateral</span> <span class="check">✔️</span></div>
+            <div class="row"><span>✅ Level 3 · Pentagon</span> <span class="check">✔️</span></div>
+            <div class="row"><span>✅ Level 4 · Star</span> <span class="check">✔️</span></div>
+            <div class="row"><span>✅ Level 5 · Free Shape</span> <span class="check">✔️</span></div>
+        </div>
+        <p style="color: #8bbcd9; font-size: 15px; margin: 0 0 10px 0;">
+            🧠 You learned about <strong style="color:#ffd966;">light reflection</strong> &amp;
+            <strong style="color:#ffd966;">closed shapes</strong>!
+        </p>
+        <button class="btn-restart" id="restartBtn">🔄 Play Again</button>
+        <span class="confetti-icon">🎊🎉🥳🎊🎉</span>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  ██████   AUDIO SYSTEM  ██████
+    //  ============================================================
+    //  Audio files (place in same folder as index.html):
+    //  - bgm.mp3      (background music, loops)
+    //  - win.mp3      (level complete)
+    //  - click.mp3    (button click)
+    //  - congrats.mp3 (all levels complete)
+    // ============================================================
+
+    class AudioManager {
+        constructor() {
+            this.bgm = null;
+            this.win = null;
+            this.click = null;
+            this.congrats = null;
+            this.isMuted = false;
+            this.bgmPlaying = false;
+            this.initialized = false;
+        }
+
+        init() {
+            if (this.initialized) return;
+            try {
+                this.bgm = new Audio('bgm.mp3');
+                this.bgm.loop = true;
+                this.bgm.volume = 0.5;
+
+                this.win = new Audio('win.mp3');
+                this.win.volume = 0.7;
+
+                this.click = new Audio('click.mp3');
+                this.click.volume = 0.5;
+
+                this.congrats = new Audio('congrats.mp3');
+                this.congrats.volume = 0.8;
+
+                this.initialized = true;
+                console.log('🎵 Audio system initialized');
+            } catch (e) {
+                console.log('🎵 Audio files not found — continuing without sound');
+                this.initialized = true;
+            }
+        }
+
+        playBGM() {
+            if (!this.initialized) this.init();
+            if (this.bgm && !this.bgmPlaying) {
+                this.bgm.play().catch(() => {});
+                this.bgmPlaying = true;
+            }
+        }
+
+        stopBGM() {
+            if (this.bgm) {
+                this.bgm.pause();
+                this.bgm.currentTime = 0;
+                this.bgmPlaying = false;
+            }
+        }
+
+        playWin() {
+            if (!this.initialized) this.init();
+            if (this.win) {
+                this.win.currentTime = 0;
+                this.win.play().catch(() => {});
+            }
+        }
+
+        playClick() {
+            if (!this.initialized) this.init();
+            if (this.click) {
+                this.click.currentTime = 0;
+                this.click.play().catch(() => {});
+            }
+        }
+
+        playCongrats() {
+            if (!this.initialized) this.init();
+            if (this.congrats) {
+                this.congrats.currentTime = 0;
+                this.congrats.play().catch(() => {});
+            }
+        }
+
+        toggleMute() {
+            this.isMuted = !this.isMuted;
+            if (this.bgm) this.bgm.muted = this.isMuted;
+            if (this.win) this.win.muted = this.isMuted;
+            if (this.click) this.click.muted = this.isMuted;
+            if (this.congrats) this.congrats.muted = this.isMuted;
+            return this.isMuted;
+        }
+    }
+
+    const audio = new AudioManager();
+
+    // ============================================================
+    //  ██████   COVER PAGE  ██████
+    // ============================================================
+
+    const coverOverlay = document.getElementById('coverOverlay');
+    const gameContainer = document.getElementById('gameContainer');
+    const playerNameInput = document.getElementById('playerName');
+    const startBtn = document.getElementById('startBtn');
+    const nameError = document.getElementById('nameError');
+    const playerNameDisplay = document.getElementById('playerNameDisplay');
+
+    let playerName = '';
+
+    startBtn.addEventListener('click', () => {
+        const name = playerNameInput.value.trim();
+        if (!name) {
+            nameError.textContent = '⚠️ Please enter your name!';
+            return;
+        }
+        if (name.length < 2) {
+            nameError.textContent = '⚠️ Name must be at least 2 characters!';
+            return;
+        }
+
+        nameError.textContent = '';
+        playerName = name;
+        playerNameDisplay.textContent = playerName;
+
+        audio.playClick();
+        audio.playBGM();
+
+        // Hide cover, show game
+        coverOverlay.classList.add('hidden');
+        gameContainer.classList.add('show');
+
+        // Focus on canvas
+        setTimeout(() => canvas.focus(), 300);
+    });
+
+    // Enter key to start
+    playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startBtn.click();
+    });
+
+    // ============================================================
+    //  ██████   GAME CORE  ██████
+    // ============================================================
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const targetShapeDisplay = document.getElementById('targetShapeDisplay');
+    const angleInfo = document.getElementById('angleInfo');
+    const levelDisplay = document.getElementById('levelDisplay');
+    const levelProgress = document.getElementById('levelProgress');
+    const mirrorList = document.getElementById('mirrorList');
+    const mirrorCountLabel = document.getElementById('mirrorCountLabel');
+    const levelStatus = document.getElementById('levelStatus');
+    const messageBox = document.getElementById('messageBox');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+    const closureDot = document.getElementById('closureDot');
+    const closureText = document.getElementById('closureText');
+
+    const addLightBtn = document.getElementById('addLightBtn');
+    const addMirrorBtn = document.getElementById('addMirrorBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const congratsOverlay = document.getElementById('congratsOverlay');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let lightSource = null;
+    const mirrors = [];
+    let currentLevel = 1;
+    let selectedMirrorId = null;
+    let nextMirrorId = 0;
+    let isDragging = false;
+    let dragTarget = null;
+    let dragOffsetX = 0, dragOffsetY = 0;
+    let levelCompleted = false;
+    let allLevelsCompleted = false;
+
+    // ============================================================
+    //  ██████   5 LEVELS  ██████
+    // ============================================================
+
+    const LEVELS = [
+        {
+            name: 'Triangle',
+            symbol: '△',
+            pointCount: 3,
+            angleDesc: '🔺 3 acute angles (~60°)',
+            points: [
+                [0.50, 0.15],
+                [0.85, 0.80],
+                [0.15, 0.80]
+            ],
+            checkAngles: (angles) => {
+                if (angles.length !== 3) return false;
+                return angles.every(a => a > 35 && a < 88);
+            }
+        },
+        {
+            name: 'Quadrilateral',
+            symbol: '▭',
+            pointCount: 4,
+            angleDesc: '🔲 4 angles (~90°)',
+            points: [
+                [0.20, 0.20],
+                [0.80, 0.20],
+                [0.80, 0.80],
+                [0.20, 0.80]
+            ],
+            checkAngles: (angles) => {
+                if (angles.length !== 4) return false;
+                return angles.every(a => a > 65 && a < 115);
+            }
+        },
+        {
+            name: 'Pentagon',
+            symbol: '⬠',
+            pointCount: 5,
+            angleDesc: '🔺 5 angles (~108°)',
+            points: [
+                [0.50, 0.10],
+                [0.85, 0.30],
+                [0.75, 0.75],
+                [0.25, 0.75],
+                [0.15, 0.30]
+            ],
+            checkAngles: (angles) => {
+                if (angles.length !== 5) return false;
+                return angles.every(a => a > 80 && a < 145);
+            }
+        },
+        {
+            name: 'Star',
+            symbol: '⭐',
+            pointCount: 10,
+            angleDesc: '⭐ 5 sharp + 5 wide angles',
+            points: [
+                [0.50, 0.08],
+                [0.62, 0.38],
+                [0.93, 0.38],
+                [0.69, 0.56],
+                [0.79, 0.85],
+                [0.50, 0.68],
+                [0.21, 0.85],
+                [0.31, 0.56],
+                [0.07, 0.38],
+                [0.38, 0.38]
+            ],
+            checkAngles: (angles) => {
+                if (angles.length !== 10) return false;
+                const sharp = angles.filter(a => a > 15 && a < 60);
+                const wide = angles.filter(a => a > 90 && a < 140);
+                return sharp.length >= 3 && wide.length >= 3;
+            }
+        },
+        {
+            name: 'Free Shape',
+            symbol: '⬡',
+            pointCount: 6,
+            angleDesc: '🌀 6 mixed angles',
+            points: [
+                [0.50, 0.08],
+                [0.80, 0.20],
+                [0.90, 0.55],
+                [0.70, 0.85],
+                [0.30, 0.85],
+                [0.10, 0.55]
+            ],
+            checkAngles: (angles) => {
+                if (angles.length !== 6) return false;
+                const hasAcute = angles.some(a => a > 20 && a < 88);
+                const hasWide = angles.some(a => a > 92 && a < 160);
+                return hasAcute && hasWide && angles.every(a => a > 15 && a < 170);
+            }
+        }
+    ];
+
+    const TOTAL_LEVELS = LEVELS.length;
+
+    function getLevel() {
+        return LEVELS[(currentLevel - 1) % TOTAL_LEVELS];
+    }
+
+    function mapPoint(p) {
+        const margin = 55;
+        return {
+            x: margin + p[0] * (canvas.width - margin * 2),
+            y: margin + p[1] * (canvas.height - margin * 2)
+        };
+    }
+
+    function calculateAngle(p1, p2, p3) {
+        const v1x = p1.x - p2.x, v1y = p1.y - p2.y;
+        const v2x = p3.x - p2.x, v2y = p3.y - p2.y;
+        const dot = v1x * v2x + v1y * v2y;
+        const mag1 = Math.hypot(v1x, v1y), mag2 = Math.hypot(v2x, v2y);
+        if (mag1 < 0.001 || mag2 < 0.001) return 0;
+        return Math.acos(Math.max(-1, Math.min(1, dot / (mag1 * mag2)))) * 180 / Math.PI;
+    }
+
+    // ============================================================
+    //  ██████   SHAPE CHECK  ██████
+    // ============================================================
+
+    function getMirrorPoints() {
+        return mirrors.map(m => ({ x: m.x, y: m.y }));
+    }
+
+    function isClosedShape(points) {
+        const n = points.length;
+        if (n < 3) return false;
+
+        const first = points[0];
+        const last = points[n - 1];
+        const distEnd = Math.hypot(first.x - last.x, first.y - last.y);
+
+        if (distEnd > 500) return false;
+
+        for (let i = 0; i < n; i++) {
+            const curr = points[i];
+            const next = points[(i + 1) % n];
+            const d = Math.hypot(curr.x - next.x, curr.y - next.y);
+            if (d > 600 || d < 5) return false;
+        }
+
+        return true;
+    }
+
+    function getClosureStatus(points) {
+        const n = points.length;
+        if (n < 3) return { closed: false, reason: 'Need at least 3 mirrors' };
+
+        const first = points[0];
+        const last = points[n - 1];
+        const distEnd = Math.hypot(first.x - last.x, first.y - last.y);
+
+        if (distEnd > 500) {
+            return { closed: false, reason: `End gap: ${distEnd.toFixed(0)}px (need < 500px)` };
+        }
+
+        for (let i = 0; i < n; i++) {
+            const curr = points[i];
+            const next = points[(i + 1) % n];
+            const d = Math.hypot(curr.x - next.x, curr.y - next.y);
+            if (d > 600) {
+                return { closed: false, reason: `Edge #${i+1} too long (${d.toFixed(0)}px)` };
+            }
+            if (d < 5) {
+                return { closed: false, reason: `Edge #${i+1} too short (${d.toFixed(0)}px)` };
+            }
+        }
+
+        return { closed: true, reason: '✅ Closed!' };
+    }
+
+    function computeAngles(points) {
+        const angles = [];
+        const n = points.length;
+        if (n < 3) return angles;
+
+        for (let i = 0; i < n; i++) {
+            const prev = points[(i - 1 + n) % n];
+            const curr = points[i];
+            const next = points[(i + 1) % n];
+
+            if (Math.hypot(curr.x - prev.x, curr.y - prev.y) > 600 ||
+                Math.hypot(curr.x - next.x, curr.y - next.y) > 600) {
+                return [];
+            }
+
+            const ang = calculateAngle(prev, curr, next);
+            if (ang > 5 && ang < 175) {
+                angles.push(ang);
+            } else {
+                return [];
+            }
+        }
+        return angles;
+    }
+
+    function shapeMatches(level) {
+        const pts = getMirrorPoints();
+        const n = pts.length;
+
+        if (n !== level.pointCount) {
+            return { matched: false, reason: `Need ${level.pointCount} mirrors, have ${n}` };
+        }
+
+        if (!isClosedShape(pts)) {
+            const status = getClosureStatus(pts);
+            return { matched: false, reason: `Not closed: ${status.reason}` };
+        }
+
+        const angles = computeAngles(pts);
+        if (angles.length !== n) {
+            return { matched: false, reason: 'Invalid angles — mirrors may be in a straight line' };
+        }
+
+        const result = level.checkAngles(angles);
+        if (result) {
+            return { matched: true };
+        } else {
+            return { matched: false, reason: 'Angle pattern doesn\'t match the target shape. Try adjusting mirror positions!' };
+        }
+    }
+
+    // ============================================================
+    //  ██████   LIGHT RAYS  ██████
+    // ============================================================
+
+    function drawLightRays(startX, startY) {
+        const maxBounces = 20;
+        let x = startX, y = startY;
+        let dx = 0.8, dy = 0.6;
+        const len = Math.hypot(dx, dy);
+        dx /= len; dy /= len;
+
+        ctx.save();
+
+        for (let bounce = 0; bounce < maxBounces; bounce++) {
+            let closestDist = Infinity;
+            let hitMirror = null;
+            let hitX = 0, hitY = 0;
+
+            for (const m of mirrors) {
+                const result = raySegmentIntersect(x, y, dx, dy, m);
+                if (result && result.dist < closestDist && result.dist > 0.5) {
+                    closestDist = result.dist;
+                    hitMirror = m;
+                    hitX = result.x;
+                    hitY = result.y;
+                }
+            }
+
+            if (!hitMirror || closestDist > 900) {
+                const endX = x + dx * 900, endY = y + dy * 900;
+                ctx.strokeStyle = 'rgba(255, 220, 80, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#ffcc44';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                break;
+            }
+
+            const nx = Math.cos(hitMirror.angle);
+            const ny = Math.sin(hitMirror.angle);
+            const dot = dx * nx + dy * ny;
+
+            ctx.strokeStyle = '#ffd966';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#ffcc44';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(hitX, hitY);
+            ctx.stroke();
+
+            if (dot >= 0) {
+                ctx.fillStyle = '#ff4444';
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(hitX, hitY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            }
+
+            const rx = dx - 2 * dot * nx;
+            const ry = dy - 2 * dot * ny;
+
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(hitX, hitY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#44ddff';
+            ctx.strokeStyle = '#66ddff';
+            ctx.lineWidth = 2.5;
+            const refEndX = hitX + rx * 130;
+            const refEndY = hitY + ry * 130;
+            ctx.beginPath();
+            ctx.moveTo(hitX, hitY);
+            ctx.lineTo(refEndX, refEndY);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            const inx = -dx, iny = -dy;
+            const dotIn = inx * nx + iny * ny;
+            const incidentAngle = Math.acos(Math.max(-1, Math.min(1, dotIn))) * 180 / Math.PI;
+
+            const arcR = 28;
+            const startA = Math.atan2(ny, nx);
+            const endA = Math.atan2(iny, inx);
+            let diff = endA - startA;
+            if (diff > Math.PI) diff -= 2 * Math.PI;
+            if (diff < -Math.PI) diff += 2 * Math.PI;
+
+            if (Math.abs(diff) > 0.05) {
+                ctx.strokeStyle = 'rgba(255, 200, 100, 0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                if (diff > 0) ctx.arc(hitX, hitY, arcR, startA, endA);
+                else ctx.arc(hitX, hitY, arcR, endA, startA);
+                ctx.stroke();
+
+                const midA = startA + diff / 2;
+                const labelR = arcR + 16;
+                ctx.fillStyle = 'rgba(255, 220, 80, 0.6)';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`i=${incidentAngle.toFixed(0)}°`,
+                    hitX + Math.cos(midA) * labelR,
+                    hitY + Math.sin(midA) * labelR);
+            }
+
+            const reflectDirX = rx, reflectDirY = ry;
+            const startB = Math.atan2(ny, nx);
+            const endB = Math.atan2(reflectDirY, reflectDirX);
+            let diff2 = endB - startB;
+            if (diff2 > Math.PI) diff2 -= 2 * Math.PI;
+            if (diff2 < -Math.PI) diff2 += 2 * Math.PI;
+
+            if (Math.abs(diff2) > 0.05) {
+                const arcR2 = 22;
+                ctx.strokeStyle = 'rgba(100, 220, 255, 0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                if (diff2 > 0) ctx.arc(hitX, hitY, arcR2, startB, endB);
+                else ctx.arc(hitX, hitY, arcR2, endB, startB);
+                ctx.stroke();
+
+                const midB = startB + diff2 / 2;
+                const labelR2 = arcR2 + 16;
+                ctx.fillStyle = 'rgba(100, 220, 255, 0.5)';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`r=${incidentAngle.toFixed(0)}°`,
+                    hitX + Math.cos(midB) * labelR2,
+                    hitY + Math.sin(midB) * labelR2);
+            }
+
+            ctx.fillStyle = 'rgba(255, 255, 200, 0.2)';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('⚖️ Angle of Incidence = Angle of Reflection', hitX, hitY - 42);
+
+            x = hitX + rx * 0.8;
+            y = hitY + ry * 0.8;
+            dx = rx;
+            dy = ry;
+        }
+
+        ctx.restore();
+    }
+
+    function raySegmentIntersect(ox, oy, dx, dy, mirror) {
+        const halfLen = 24;
+        const perpAngle = mirror.angle + Math.PI / 2;
+        const mx = Math.cos(perpAngle) * halfLen;
+        const my = Math.sin(perpAngle) * halfLen;
+        const p1x = mirror.x - mx, p1y = mirror.y - my;
+        const p2x = mirror.x + mx, p2y = mirror.y + my;
+
+        const sx = p2x - p1x, sy = p2y - p1y;
+        const denom = dx * sy - dy * sx;
+        if (Math.abs(denom) < 1e-8) return null;
+
+        const t = ((p1x - ox) * sy - (p1y - oy) * sx) / denom;
+        const u = ((p1x - ox) * dy - (p1y - oy) * dx) / denom;
+
+        if (t > 0 && u >= 0 && u <= 1) {
+            return { dist: t, x: ox + t * dx, y: oy + t * dy };
+        }
+        return null;
+    }
+
+    // ============================================================
+    //  ██████   DRAWING  ██████
+    // ============================================================
+
+    function drawScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const grad = ctx.createRadialGradient(400, 310, 100, 400, 310, 600);
+        grad.addColorStop(0, '#1a3a4a');
+        grad.addColorStop(1, '#0d1f2b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(60, 140, 180, 0.04)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < canvas.width; i += 40) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+        }
+
+        const level = getLevel();
+        const pts = level.points.map(p => mapPoint(p));
+        if (pts.length >= 3) {
+            ctx.save();
+            ctx.globalAlpha = 0.15;
+            ctx.strokeStyle = '#ffd966';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 8]);
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pts[i].x, pts[i].y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = 'rgba(255, 215, 0, 0.08)';
+            for (const p of pts) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        if (mirrors.length >= 3) {
+            const mPts = getMirrorPoints();
+            const closed = isClosedShape(mPts);
+            ctx.save();
+            if (closed) {
+                ctx.strokeStyle = 'rgba(100, 255, 150, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+            } else {
+                ctx.strokeStyle = 'rgba(255, 100, 100, 0.2)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 6]);
+            }
+            ctx.beginPath();
+            ctx.moveTo(mPts[0].x, mPts[0].y);
+            for (let i = 1; i < mPts.length; i++) {
+                ctx.lineTo(mPts[i].x, mPts[i].y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            if (mPts.length >= 2) {
+                const first = mPts[0];
+                const last = mPts[mPts.length - 1];
+                const dist = Math.hypot(first.x - last.x, first.y - last.y);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`End gap: ${dist.toFixed(0)}px`, (first.x + last.x) / 2, (first.y + last.y) / 2 - 10);
+            }
+        }
+
+        if (lightSource) {
+            drawLightSource(lightSource.x, lightSource.y);
+        }
+
+        if (lightSource && mirrors.length > 0) {
+            drawLightRays(lightSource.x, lightSource.y);
+        }
+
+        for (const m of mirrors) {
+            drawMirror(m.x, m.y, m.angle, m.id === selectedMirrorId, m.id);
+        }
+    }
+
+    function drawLightSource(x, y) {
+        const grad = ctx.createRadialGradient(x, y, 2, x, y, 60);
+        grad.addColorStop(0, '#fffbe6');
+        grad.addColorStop(0.3, '#ffdd44');
+        grad.addColorStop(1, 'rgba(255,200,50,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, 60, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowColor = '#ffdd44';
+        ctx.shadowBlur = 40;
+        ctx.fillStyle = '#fff7b0';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💡', x, y + 2);
+        ctx.shadowBlur = 0;
+    }
+
+    function drawMirror(x, y, angle, selected, id) {
+        const len = 48, half = len / 2;
+        const dirAngle = angle + Math.PI / 2;
+        const dx = Math.cos(dirAngle) * half;
+        const dy = Math.sin(dirAngle) * half;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (selected) {
+            ctx.shadowColor = '#ffd966';
+            ctx.shadowBlur = 40;
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.25)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        ctx.strokeStyle = '#1a2b36';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+        ctx.stroke();
+
+        const nx = Math.cos(angle) * 2, ny = Math.sin(angle) * 2;
+        const grad = ctx.createLinearGradient(-dx + nx, -dy + ny, dx + nx, dy + ny);
+        grad.addColorStop(0, '#8ac0d8');
+        grad.addColorStop(0.5, '#d8f0fc');
+        grad.addColorStop(1, '#8ac0d8');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = 'rgba(180, 230, 255, 0.2)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(-dx + nx, -dy + ny);
+        ctx.lineTo(dx + nx, dy + ny);
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        const fnx = Math.cos(angle) * 24, fny = Math.sin(angle) * 24;
+        ctx.strokeStyle = 'rgba(255, 217, 102, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(fnx, fny);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⬆ Front', fnx * 1.35, fny * 1.35);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.font = '10px sans-serif';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`#${id}`, 0, half + 18);
+
+        ctx.restore();
+    }
+
+    // ============================================================
+    //  ██████   INTERACTIONS  ██████
+    // ============================================================
+
+    function hitTest(mx, my) {
+        for (let i = mirrors.length - 1; i >= 0; i--) {
+            if (Math.hypot(mx - mirrors[i].x, my - mirrors[i].y) < 30) {
+                return { type: 'mirror', id: mirrors[i].id };
+            }
+        }
+        if (lightSource && Math.hypot(mx - lightSource.x, my - lightSource.y) < 35) {
+            return { type: 'light' };
+        }
+        return null;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        const hit = hitTest(mx, my);
+        if (hit) {
+            isDragging = true;
+            dragTarget = hit.type;
+            if (hit.type === 'mirror') {
+                selectedMirrorId = hit.id;
+                const m = mirrors.find(mm => mm.id === hit.id);
+                dragOffsetX = mx - m.x;
+                dragOffsetY = my - m.y;
+            } else {
+                dragOffsetX = mx - lightSource.x;
+                dragOffsetY = my - lightSource.y;
+            }
+            updateMirrorList();
+            drawScene();
+            return;
+        }
+
+        if (!lightSource) {
+            lightSource = { x: mx, y: my };
+            updateMirrorList();
+            drawScene();
+            return;
+        }
+
+        if (mirrors.length < 20) {
+            if (Math.hypot(mx - lightSource.x, my - lightSource.y) < 45) return;
+            for (const m of mirrors) {
+                if (Math.hypot(m.x - mx, m.y - my) < 35) return;
+            }
+            const id = nextMirrorId++;
+            mirrors.push({ x: mx, y: my, angle: Math.random() * Math.PI * 2, id });
+            selectedMirrorId = id;
+            autoCheck();
+            updateMirrorList();
+            drawScene();
+        }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        if (!isDragging) {
+            canvas.style.cursor = hitTest(mx, my) ? 'grab' : 'crosshair';
+            return;
+        }
+
+        if (dragTarget === 'light' && lightSource) {
+            lightSource.x = Math.max(15, Math.min(canvas.width - 15, mx - dragOffsetX));
+            lightSource.y = Math.max(15, Math.min(canvas.height - 15, my - dragOffsetY));
+            drawScene();
+        } else if (dragTarget === 'mirror' && selectedMirrorId !== null) {
+            const m = mirrors.find(mm => mm.id === selectedMirrorId);
+            if (m) {
+                let newX = Math.max(15, Math.min(canvas.width - 15, mx - dragOffsetX));
+                let newY = Math.max(15, Math.min(canvas.height - 15, my - dragOffsetY));
+                if (lightSource && Math.hypot(newX - lightSource.x, newY - lightSource.y) < 45) return;
+                m.x = newX;
+                m.y = newY;
+                updateMirrorList();
+                drawScene();
+            }
+        }
+    });
+
+    canvas.addEventListener('mouseup', () => {
+        if (isDragging) {
+            isDragging = false;
+            autoCheck();
+            drawScene();
+        }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        if (isDragging) {
+            isDragging = false;
+        }
+    });
+
+    // ---- Keyboard shortcuts ----
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+
+            if (selectedMirrorId === null) {
+                setMessage('💡 Click a mirror first to select it', false);
+                return;
+            }
+
+            const m = mirrors.find(mm => mm.id === selectedMirrorId);
+            if (!m) return;
+
+            const step = 1;
+            const delta = (e.key === 'ArrowLeft') ? -step : step;
+
+            m.angle += delta * Math.PI / 180;
+            m.angle = ((m.angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
+            const deg = (m.angle * 180 / Math.PI % 360).toFixed(1);
+            const displayDeg = deg < 0 ? deg + 360 : deg;
+
+            const items = mirrorList.querySelectorAll('.mirror-item');
+            for (const item of items) {
+                const slider = item.querySelector('input[type="range"]');
+                const display = item.querySelector('.angle-display');
+                if (slider && display) {
+                    const id = parseInt(slider.dataset.id);
+                    if (id === m.id) {
+                        slider.value = displayDeg;
+                        display.textContent = displayDeg + '°';
+                        break;
+                    }
+                }
+            }
+
+            setMessage(`🔄 Mirror #${m.id} angle: ${displayDeg}°`, false);
+            drawScene();
+            autoCheck();
+        }
+
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            if (selectedMirrorId !== null) {
+                const idx = mirrors.findIndex(m => m.id === selectedMirrorId);
+                if (idx >= 0) {
+                    mirrors.splice(idx, 1);
+                    selectedMirrorId = null;
+                    autoCheck();
+                    updateMirrorList();
+                    drawScene();
+                }
+            }
+        }
+
+        if (e.key === 'l' || e.key === 'L') {
+            if (!lightSource) {
+                lightSource = { x: 150 + Math.random() * 150, y: 100 + Math.random() * 100 };
+                updateMirrorList();
+                drawScene();
+                setMessage('💡 Light added', false);
+                audio.playClick();
+            }
+        }
+
+        if (e.key === 'm' || e.key === 'M') {
+            if (!lightSource) {
+                setMessage('💡 Place a light first (press L)', false);
+                return;
+            }
+            if (mirrors.length >= 20) return;
+            let placed = false;
+            for (let attempt = 0; attempt < 50; attempt++) {
+                const x = 80 + Math.random() * (canvas.width - 160);
+                const y = 80 + Math.random() * (canvas.height - 160);
+                if (Math.hypot(x - lightSource.x, y - lightSource.y) < 50) continue;
+                let overlap = false;
+                for (const m of mirrors) {
+                    if (Math.hypot(m.x - x, m.y - y) < 40) { overlap = true; break; }
+                }
+                if (!overlap) {
+                    const id = nextMirrorId++;
+                    mirrors.push({ x, y, angle: Math.random() * Math.PI * 2, id });
+                    selectedMirrorId = id;
+                    autoCheck();
+                    updateMirrorList();
+                    drawScene();
+                    placed = true;
+                    break;
+                }
+            }
+            if (placed) {
+                setMessage(`🪞 Mirror #${mirrors.length} added`, false);
+                audio.playClick();
+            }
+        }
+    });
+
+    // ============================================================
+    //  ██████   MIRROR LIST  ██████
+    // ============================================================
+
+    function updateMirrorList() {
+        mirrorList.innerHTML = '';
+        mirrorCountLabel.textContent = `${mirrors.length}`;
+
+        if (mirrors.length === 0) {
+            mirrorList.innerHTML = '<div class="empty-hint">No mirrors yet</div>';
+            return;
+        }
+
+        for (const m of [...mirrors].sort((a, b) => a.id - b.id)) {
+            const div = document.createElement('div');
+            div.className = 'mirror-item' + (m.id === selectedMirrorId ? ' selected' : '');
+            const deg = (((m.angle * 180 / Math.PI) % 360 + 360) % 360).toFixed(1);
+
+            div.innerHTML = `
+                <div class="mirror-header">
+                    <span class="mirror-label">🪞 <span>#${m.id}</span></span>
+                    <span class="pos-display">(${Math.round(m.x)}, ${Math.round(m.y)})</span>
+                    <button class="mirror-delete" data-id="${m.id}">✕</button>
+                </div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="360" step="0.5" value="${deg}" data-id="${m.id}">
+                    <span class="angle-display">${deg}°</span>
+                </div>
+                <div class="keyboard-hint">← → keys to rotate</div>
+            `;
+
+            const slider = div.querySelector('input[type="range"]');
+            slider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                m.angle = val * Math.PI / 180;
+                div.querySelector('.angle-display').textContent = val.toFixed(1) + '°';
+                drawScene();
+                autoCheck();
+            });
+
+            const delBtn = div.querySelector('.mirror-delete');
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = mirrors.findIndex(mm => mm.id === m.id);
+                if (idx >= 0) {
+                    mirrors.splice(idx, 1);
+                    if (selectedMirrorId === m.id) selectedMirrorId = null;
+                    autoCheck();
+                    updateMirrorList();
+                    drawScene();
+                }
+            });
+
+            div.addEventListener('click', () => {
+                selectedMirrorId = m.id;
+                updateMirrorList();
+                drawScene();
+                setMessage(`🪞 Mirror #${m.id} selected — use ← → to rotate`, false);
+            });
+
+            mirrorList.appendChild(div);
+        }
+    }
+
+    // ============================================================
+    //  ██████   AUTO CHECK  ██████
+    // ============================================================
+
+    function autoCheck() {
+        const level = getLevel();
+        const pts = getMirrorPoints();
+
+        updateClosureIndicator(pts);
+
+        if (pts.length !== level.pointCount) {
+            levelCompleted = false;
+            updateStatus();
+            return;
+        }
+
+        const result = shapeMatches(level);
+        if (result.matched) {
+            levelCompleted = true;
+            setMessage(`🎉 Awesome! You completed "${level.name}"! Click Next.`, true);
+            nextLevelBtn.disabled = false;
+            updateStatus();
+            audio.playWin();
+        } else {
+            levelCompleted = false;
+            nextLevelBtn.disabled = true;
+            updateStatus();
+            if (result.reason.includes('closed') || result.reason.includes('gap')) {
+                setMessage(`⚠️ ${result.reason}`, false);
+            } else if (result.reason.includes('pattern')) {
+                setMessage(`⚠️ ${result.reason}`, false);
+            }
+        }
+    }
+
+    function updateClosureIndicator(points) {
+        const status = getClosureStatus(points);
+        if (status.closed) {
+            closureDot.className = 'dot closed';
+            closureText.textContent = '✅ Closed';
+            closureText.className = 'text-closed';
+        } else {
+            closureDot.className = 'dot open';
+            closureText.textContent = `🔓 Open`;
+            closureText.className = 'text-open';
+        }
+    }
+
+    function updateStatus() {
+        const level = getLevel();
+        const n = mirrors.length;
+
+        if (levelCompleted) {
+            levelStatus.textContent = '✅ Done!';
+            levelStatus.style.color = '#ffd966';
+        } else {
+            levelStatus.textContent = `🔒 ${n}/${level.pointCount} mirrors`;
+            levelStatus.style.color = '#7faec9';
+        }
+    }
+
+    function setMessage(text, isWin = false) {
+        messageBox.textContent = text;
+        messageBox.className = 'message-box' + (isWin ? ' win' : '');
+    }
+
+    // ============================================================
+    //  ██████   CONGRATULATIONS  ██████
+    // ============================================================
+
+    function showCongrats() {
+        congratsOverlay.classList.add('show');
+        allLevelsCompleted = true;
+        audio.playCongrats();
+        audio.stopBGM();
+    }
+
+    function hideCongrats() {
+        congratsOverlay.classList.remove('show');
+    }
+
+    // ============================================================
+    //  ██████   GAME FUNCTIONS  ██████
+    // ============================================================
+
+    function checkShape() {
+        const level = getLevel();
+        const n = mirrors.length;
+
+        if (!lightSource) {
+            setMessage('💡 Place a light first', false);
+            return false;
+        }
+
+        if (n !== level.pointCount) {
+            setMessage(`⚠️ Need ${level.pointCount} mirrors, have ${n}`, false);
+            return false;
+        }
+
+        const result = shapeMatches(level);
+        if (result.matched) {
+            levelCompleted = true;
+            nextLevelBtn.disabled = false;
+            setMessage(`🎉 Perfect! You made "${level.name}"!`, true);
+            updateStatus();
+            audio.playWin();
+            return true;
+        } else {
+            setMessage(`❌ ${result.reason}`, false);
+            return false;
+        }
+    }
+
+    function resetLevel() {
+        lightSource = null;
+        mirrors.length = 0;
+        selectedMirrorId = null;
+        nextMirrorId = 0;
+        levelCompleted = false;
+        allLevelsCompleted = false;
+        nextLevelBtn.disabled = true;
+        hideCongrats();
+        updateMirrorList();
+        drawScene();
+        const level = getLevel();
+        setMessage(`Level ${currentLevel}: ${level.symbol} ${level.name} (${level.pointCount} mirrors)`, false);
+        updateStatus();
+        updateClosureIndicator([]);
+    }
+
+    function goToNextLevel() {
+        if (!levelCompleted) {
+            setMessage('⚠️ Complete this level first!', false);
+            return;
+        }
+
+        if (currentLevel < TOTAL_LEVELS) {
+            currentLevel++;
+            resetLevel();
+            updateUI();
+        } else {
+            showCongrats();
+            nextLevelBtn.disabled = true;
+            setMessage('🎊 You completed ALL levels! 🎊', true);
+        }
+    }
+
+    function restartGame() {
+        hideCongrats();
+        currentLevel = 1;
+        allLevelsCompleted = false;
+        resetLevel();
+        updateUI();
+        setMessage('🔄 Game restarted! Good luck!', false);
+        audio.playBGM();
+    }
+
+    function updateUI() {
+        const level = getLevel();
+        targetShapeDisplay.textContent = level.symbol;
+        angleInfo.textContent = level.angleDesc;
+        levelDisplay.textContent = currentLevel;
+        levelProgress.textContent = `${currentLevel} / ${TOTAL_LEVELS}`;
+        nextLevelBtn.disabled = true;
+        levelCompleted = false;
+        drawScene();
+        updateMirrorList();
+        updateStatus();
+        updateClosureIndicator([]);
+        setMessage(`Level ${currentLevel}: ${level.symbol} ${level.name} (${level.pointCount} mirrors)`, false);
+    }
+
+    // ============================================================
+    //  ██████   BUTTON EVENTS  ██████
+    // ============================================================
+
+    addLightBtn.addEventListener('click', () => {
+        if (!lightSource) {
+            lightSource = { x: 150 + Math.random() * 150, y: 100 + Math.random() * 100 };
+            updateMirrorList();
+            drawScene();
+            setMessage('💡 Light placed!', false);
+            audio.playClick();
+        }
+    });
+
+    addMirrorBtn.addEventListener('click', () => {
+        if (!lightSource) {
+            setMessage('💡 Place a light first', false);
+            return;
+        }
+        if (mirrors.length >= 20) return;
+
+        let placed = false;
+        for (let attempt = 0; attempt < 50; attempt++) {
+            const x = 80 + Math.random() * (canvas.width - 160);
+            const y = 80 + Math.random() * (canvas.height - 160);
+            if (Math.hypot(x - lightSource.x, y - lightSource.y) < 50) continue;
+            let overlap = false;
+            for (const m of mirrors) {
+                if (Math.hypot(m.x - x, m.y - y) < 40) { overlap = true; break; }
+            }
+            if (!overlap) {
+                const id = nextMirrorId++;
+                mirrors.push({ x, y, angle: Math.random() * Math.PI * 2, id });
+                selectedMirrorId = id;
+                autoCheck();
+                updateMirrorList();
+                drawScene();
+                placed = true;
+                break;
+            }
+        }
+        if (!placed) {
+            setMessage('⚠️ Can\'t find a spot', false);
+        }
+        audio.playClick();
+    });
+
+    checkBtn.addEventListener('click', () => {
+        checkShape();
+        audio.playClick();
+    });
+
+    nextLevelBtn.addEventListener('click', () => {
+        goToNextLevel();
+        audio.playClick();
+    });
+
+    clearBtn.addEventListener('click', () => {
+        lightSource = null;
+        mirrors.length = 0;
+        selectedMirrorId = null;
+        nextMirrorId = 0;
+        levelCompleted = false;
+        nextLevelBtn.disabled = true;
+        updateMirrorList();
+        drawScene();
+        const level = getLevel();
+        setMessage(`Cleared · Level ${currentLevel}: ${level.symbol} ${level.name}`, false);
+        updateStatus();
+        updateClosureIndicator([]);
+        audio.playClick();
+    });
+
+    restartBtn.addEventListener('click', () => {
+        restartGame();
+        audio.playClick();
+    });
+
+    // ============================================================
+    //  ██████   INIT  ██████
+    // ============================================================
+
+    // Initialize audio system
+    audio.init();
+
+    lightSource = { x: 120, y: 100 };
+    updateUI();
+
+    console.log('🪞 Light Lab · Shape Challenge');
+    console.log('📐 Each level checks: correct mirror count + closed shape + angle pattern');
+    console.log('🎯 Angle patterns are loose — easy to complete!');
+    console.log('🏆 Complete all 5 levels to see the celebration!');
+    console.log('');
+    console.log('🎵 Audio files needed (place in same folder):');
+    console.log('   bgm.mp3      - Background music (loops)');
+    console.log('   win.mp3      - Level complete sound');
+    console.log('   click.mp3    - Button click sound');
+    console.log('   congrats.mp3 - All levels complete!');
+</script>
+
+</body>
+</html>
